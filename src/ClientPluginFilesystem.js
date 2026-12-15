@@ -145,10 +145,7 @@ export default class ClientPluginFilesystem extends ClientPlugin {
       url = `${useHttps ? 'https' : 'http'}://${serverAddress}:${port}${url}`;
     }
 
-    const res = ClientPluginFilesystem.fetch
-      ? await ClientPluginFilesystem.fetch(url)
-      : await globalThis.fetch(url);
-
+    const res = await fetch(url);
     const blob = await res.blob();
 
     return blob;
@@ -173,7 +170,7 @@ export default class ClientPluginFilesystem extends ClientPlugin {
           payload: { pathname, data },
         });
       } else if (data instanceof Blob) {
-        const form = new ClientPluginFilesystem.FormData();
+        const form = new FormData();
         form.append('clientId', this.client.id);
         form.append('token', this.client.token);
         form.append('reqId', reqId);
@@ -188,9 +185,7 @@ export default class ClientPluginFilesystem extends ClientPlugin {
         }
 
         try {
-          const res = ClientPluginFilesystem.fetch
-            ? await ClientPluginFilesystem.fetch(url, { method: 'POST', body: form })
-            : await globalThis.fetch(url, { method: 'POST', body: form });
+          const res =  await fetch(url, { method: 'POST', body: form });
 
           if (res.status === 403) {
             const { reject } = this.#commandPromises.get(reqId);

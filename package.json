@@ -9,13 +9,11 @@
   "type": "module",
   "exports": {
     "./client.js": {
-      "module": "./src/ClientPluginFilesystem.browser.js",
-      "node": "./src/ClientPluginFilesystem.node.js",
+      "module": "./src/ClientPluginFilesystem.js",
       "types": "./types/ClientPluginFilesystem.d.ts"
     },
     "./server.js": {
       "module": "./src/ServerPluginFilesystem.js",
-      "node": "./src/ServerPluginFilesystem.js",
       "types": "./types/ServerPluginFilesystem.d.ts"
     }
   },
@@ -47,7 +45,6 @@
     "express": "^4.21.2",
     "express-fileupload": "^1.5.1",
     "mime-types": "^2.1.35",
-    "node-fetch": "^3.3.0",
     "normalize-path": "^3.0.0"
   },
   "devDependencies": {
