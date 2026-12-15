@@ -6,7 +6,7 @@ import { delay } from '@ircam/sc-utils';
 import { Server } from '@soundworks/core/server.js';
 import { Client } from '@soundworks/core/client.js';
 import ServerFilesystemPlugin from '../src/ServerPluginFilesystem.js';
-import ClientFilesystemPlugin from '../src/ClientPluginFilesystem.node.js';
+import ClientFilesystemPlugin from '../src/ClientPluginFilesystem.js';
 
 import config from './config.js';
 

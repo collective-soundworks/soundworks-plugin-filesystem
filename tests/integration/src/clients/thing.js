@@ -2,7 +2,7 @@ import '@soundworks/helpers/polyfills.js';
 import { Client } from '@soundworks/core/client.js';
 import { loadConfig, launcher } from '@soundworks/helpers/node.js';
 
-import ClientPluginFilesystem from '../../../../src/ClientPluginFilesystem.node.js';
+import ClientPluginFilesystem from '../../../../src/ClientPluginFilesystem.js';
 
 // - General documentation: https://soundworks.dev/
 // - API documentation:     https://soundworks.dev/api
