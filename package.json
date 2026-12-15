@@ -41,22 +41,22 @@
   "homepage": "https://soundworks.dev",
   "dependencies": {
     "@ircam/sc-utils": "^1.9.0",
-    "chokidar": "^4.0.3",
-    "directory-tree": "^3.5.2",
+    "chokidar": "^6.0.1",
+    "directory-tree": "^4.4.0",
     "express": "^4.21.2",
     "express-fileupload": "^1.5.1",
-    "mime-types": "^2.1.35",
+    "mime-types": "^3.0.2",
     "normalize-path": "^3.0.0"
   },
   "devDependencies": {
     "@ircam/eslint-config": "^2.0.1",
     "@soundworks/helpers": "^5.0.0",
-    "chai": "^5.1.2",
-    "eslint": "^9.19.0",
+    "chai": "^6.3.0",
+    "eslint": "^10.17.0",
     "jsdoc-to-readme": "^2.0.2",
     "markdown-toc": "^1.2.0",
-    "puppeteer": "^24.1.1",
-    "typescript": "^5.7.3"
+    "puppeteer": "^26.1.0",
+    "typescript": "^7.0.2"
   },
   "peerDependencies": {
     "@soundworks/core": "^5.0.0"
