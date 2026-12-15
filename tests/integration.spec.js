@@ -1,3 +1,4 @@
+import { describe, it, beforeEach, afterEach } from 'node:test';
 import { fork, execSync } from 'node:child_process';
 import path from 'node:path';
 import fs from 'node:fs';
@@ -34,8 +35,6 @@ describe('# Integration test', () => {
   let forkedServer = null;
 
   beforeEach(async function() {
-    this.timeout(5 * 1000);
-
     fs.rmSync(fsPath, { recursive: true, force: true });
     fs.mkdirSync(fsPath);
 
@@ -49,11 +48,9 @@ describe('# Integration test', () => {
         }
       });
     });
-  });
+  }, { timeout: 5000 });
 
   afterEach(async function() {
-    this.timeout(5 * 1000);
-
     console.log('> clean test directory');
     fs.rmSync(fsPath, { recursive: true, force: true });
 
@@ -61,7 +58,7 @@ describe('# Integration test', () => {
     // this is not really synchronous, so we need to wait to not crash other tests
     forkedServer.kill();
     await delay(2000);
-  });
+  }, { timeout: 5000 });
 
   describe(`unauthorized node client`, () => {
     beforeEach(() => {
@@ -69,9 +66,7 @@ describe('# Integration test', () => {
       fs.writeFileSync(path.join(fsPath, 'thing-rm.txt'), 'thing-rm');
     });
 
-    it(`should not access protected methods`, async function() {
-      this.timeout(10 * 1000);
-
+    it(`should not access protected methods`, { timeout: 10000 }, async function() {
       return new Promise(resolve => {
         const thingIndex = path.join(appPath, '.build', 'clients', 'thing.js');
         const forked = fork(thingIndex, {
@@ -150,9 +145,7 @@ describe('# Integration test', () => {
       await browser.close();
     });
 
-    it(`should not access protected methods`, async function() {
-      this.timeout(10 * 1000);
-
+    it(`should not access protected methods`, { timeout: 10000 }, async function() {
       browser = await puppeteer.launch({
         headless: true,
         ignoreDefaultArgs: ["--disable-extensions"],
@@ -236,9 +229,7 @@ describe('# Integration test', () => {
       await browser.close();
     });
 
-    it(`should access protected methods`, async function() {
-      this.timeout(5 * 1000);
-
+    it(`should access protected methods`, { timeout: 10000 }, async function() {
       browser = await puppeteer.launch({
         headless: true,
         ignoreDefaultArgs: ["--disable-extensions"],

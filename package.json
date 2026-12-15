@@ -24,8 +24,7 @@
     "doc": "npm run api && npm run toc",
     "lint": "npx eslint src",
     "preversion": "npm run lint && npm run test && npm run api && npm run toc && git commit -am 'docs: build' --allow-empty",
-    "test": "mocha tests/*.spec.js",
-    "test:only": "mocha",
+    "test": "node --test --test-isolation=none ./tests/*.spec.js",
     "toc": "markdown-toc -i README.md --maxdepth 2",
     "types": "rm -rf types && tsc"
   },
@@ -56,7 +55,6 @@
     "eslint": "^9.19.0",
     "jsdoc-to-readme": "^2.0.2",
     "markdown-toc": "^1.2.0",
-    "mocha": "^11.1.0",
     "puppeteer": "^24.1.1",
     "typescript": "^5.7.3"
   },

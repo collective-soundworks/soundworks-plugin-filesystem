@@ -1,10 +1,9 @@
+import { describe, it, beforeEach, afterEach } from 'node:test';
 import fs from 'node:fs';
 import path from 'node:path';
 
 import { assert } from 'chai';
 import express from 'express';
-// @note - native node global.fetch introduce weird problems and timeouts
-import fetch from 'node-fetch';
 
 import { Server } from '@soundworks/core/server.js';
 import { configureHttpRouter } from '@soundworks/helpers/server.js';
@@ -56,7 +55,7 @@ describe(`# ServerPluginFilesystem`, () => {
     });
   });
 
-  describe('## plugin.constructor(server, id, options)', async () => {
+  describe('## plugin.constructor(server, id, options)', () => {
     it(`should support no options`, async () => {
       const server = new Server(config);
       server.pluginManager.register('filesystem', ServerPluginFilesystem);
@@ -76,7 +75,7 @@ describe(`# ServerPluginFilesystem`, () => {
     });
   });
 
-  describe('## async plugin.switch(options)', async () => {
+  describe('## async plugin.switch(options)', () => {
     it(`should throw if "options" is not an object`, async () => {
       const server = new Server(config);
 
@@ -323,8 +322,7 @@ describe(`# ServerPluginFilesystem`, () => {
       await server.stop();
     });
 
-    it(`should properly switch - no publicPath -> no route opened`, async function() {
-      this.timeout(10 * 1000)
+    it(`should properly switch - no publicPath -> no route opened`, { timeout: 10000 }, async function() {
       const server = new Server(config);
       server.pluginManager.register('filesystem', ServerPluginFilesystem);
 
@@ -778,8 +776,6 @@ describe(`# ServerPluginFilesystem`, () => {
     // @note - the file system is a slow thing, this might break on other
     // platform to be tested and eventually reviewed
     it(`should report updates`, async function() {
-      // this.timeout(4000);
-
       const testFilename = path.join('tests', 'assets', 'my-file.json');
       const otherFilename = path.join('tests', 'assets', 'other-file.json');
 
@@ -798,19 +794,15 @@ describe(`# ServerPluginFilesystem`, () => {
 
       filesystem.onUpdate(updates => {
         const { tree, events } = updates;
+
+        // server.stop() triggers an update with a null tree
+        if (counter === 4) {
+          assert.isNull(tree);
+          counter += 1;
+          return;
+        }
         // make sure children are in alphabetical order for tests
         tree.children.sort((a, b) => a.path < b.path ? -1 : 1);
-
-        // IMPORTANT - Events are not really reliable, sometimes called twice, etc. so we don't check them here
-        // console.log(counter, '------------------------------');
-        // console.log(tree, events)
-
-        // @note - there is a weird issue when running all the test at once
-        // which trigger additional events, so we don't test events.length
-        // assert.equal(events.length, 1);
-        // const { type, node } = events[0];
-        // assert.equal(type, 'update');
-        // assert.equal(node.path, 'tests/assets/my-file.json');
 
         if (counter === 0) {
           assert.equal(tree.path, path.join('tests/assets'));
@@ -845,9 +837,10 @@ describe(`# ServerPluginFilesystem`, () => {
       await new Promise(resolve => setTimeout(resolve, 500));
 
       await server.stop();
+      console.log('stopped');
 
-      if (counter !== 4) {
-        assert.fail(`onUpdate should be called 4 time, called only ${counter}`);
+      if (counter !== 5) {
+        assert.fail(`onUpdate should be called exactly 5 times but counter is ${counter}`);
       }
     });
   });
@@ -1361,7 +1354,7 @@ describe(`# ServerPluginFilesystem`, () => {
     let server;
     let filesystem;
 
-    before(async () => {
+    beforeEach(async () => {
       server = new Server(config);
       server.pluginManager.register('filesystem', ServerPluginFilesystem, {
         dirname: 'tests/assets',
@@ -1372,11 +1365,12 @@ describe(`# ServerPluginFilesystem`, () => {
       await filesystem.switch({ dirname: null });
     });
 
-    after(async () => {
+    afterEach(async () => {
       await server.stop();
     });
 
     it('getTree should return null', () => {
+      console.log('cocou');
       assert.equal(filesystem.getTree(), null);
     });
 

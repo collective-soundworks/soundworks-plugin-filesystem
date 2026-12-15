@@ -299,7 +299,7 @@ export default class ServerPluginFilesystem extends ServerPlugin {
 
     // nothing left to do, this filesystem is in idle state
     if (dirname === null) {
-      return Promise.resolve();
+      return;
     }
 
     // create directory if not exists

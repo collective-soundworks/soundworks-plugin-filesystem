@@ -1,3 +1,4 @@
+import { describe, it, beforeEach, afterEach } from 'node:test';
 import fs from 'node:fs';
 import path from 'node:path';
 import { Blob } from 'node:buffer';
@@ -41,12 +42,11 @@ describe(`# ClientPluginFilesystem`, () => {
   });
 
   afterEach(async function() {
-    this.timeout(10 * 1000);
     fs.rmSync(path.join('tests', 'assets'), { recursive: true });
     await server.stop();
-  });
+  }, { timeout: 10000 });
 
-  describe('## plugin.constructor(server, id, name)', async () => {
+  describe('## plugin.constructor(server, id, name)', () => {
     it(`should register and start properly`, async () => {
       const client = new Client({ role: 'test', ...config });
       client.pluginManager.register('filesystem', ClientFilesystemPlugin)
@@ -61,7 +61,7 @@ describe(`# ClientPluginFilesystem`, () => {
     });
   });
 
-  describe('## plugin.getTree() -> FileTree', async () => {
+  describe('## plugin.getTree() -> FileTree', () => {
     it(`should retrieve the file tree`, async () => {
       const client = new Client({ role: 'test', ...config });
       client.pluginManager.register('filesystem', ClientFilesystemPlugin)
@@ -87,7 +87,7 @@ describe(`# ClientPluginFilesystem`, () => {
     });
   });
 
-  describe('## plugin.findInTree(pathOrUrl, tree = null) -> FileTree', async () => {
+  describe('## plugin.findInTree(pathOrUrl, tree = null) -> FileTree', () => {
     it(`should find a node according to its path`, async () => {
       const client = new Client({ role: 'test', ...config });
       client.pluginManager.register('filesystem', ClientFilesystemPlugin)
@@ -143,7 +143,7 @@ describe(`# ClientPluginFilesystem`, () => {
     });
   });
 
-  describe('## plugin.onUpdate(updates => {})', async () => {
+  describe('## plugin.onUpdate(updates => {})', () => {
     it(`should retrieve the file tree`, async () => {
       const client = new Client({ role: 'test', ...config });
       client.pluginManager.register('filesystem', ClientFilesystemPlugin)
