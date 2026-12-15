@@ -10,10 +10,12 @@
   "exports": {
     "./client.js": {
       "module": "./src/ClientPluginFilesystem.js",
+      "node": "./src/ClientPluginFilesystem.js",
       "types": "./types/ClientPluginFilesystem.d.ts"
     },
     "./server.js": {
       "module": "./src/ServerPluginFilesystem.js",
+      "node": "./src/ServerPluginFilesystem.js",
       "types": "./types/ServerPluginFilesystem.d.ts"
     }
   },

@@ -160,9 +160,7 @@ export default class ServerPluginFilesystem extends ServerPlugin {
   async stop() {
     super.stop();
 
-    if (this.#watcher) {
-      this.#watcher.close();
-    }
+    await this.switch({ dirname: null, publicPath: null });
   }
 
   /** @private */
@@ -246,6 +244,9 @@ export default class ServerPluginFilesystem extends ServerPlugin {
    *  an `url` entry will be added to each node of the tree.
    */
   async switch(options) {
+    // do not handle events from previous directory
+    clearTimeout(this.#batchTimeout);
+
     if (!isPlainObject(options)) {
       throw new TypeError(`Cannot execute 'switch' on ServerPluginFilesystem: Invalid options, options should an object of type { dirname[, publicPath] }`);
     }
@@ -260,7 +261,7 @@ export default class ServerPluginFilesystem extends ServerPlugin {
 
     this.options = Object.assign(this.options, options);
 
-    if (this.options.publicPath !== null) {
+    if ('publicPath' in this.options && this.options.publicPath !== null) {
       if (!isString(this.options.publicPath)) {
         throw new TypeError(`Cannot execute 'switch' on ServerPluginFilesystem: Invalid option "options.publicPath", should be a string`);
       }
@@ -269,6 +270,8 @@ export default class ServerPluginFilesystem extends ServerPlugin {
       this.options.publicPath = this.options.publicPath.replace(/\\/g, '/'); // replace backslashes from slashes, if defined from a windows pathname
       this.options.publicPath = this.options.publicPath.replace(/^\//, ''); // remove leading slash
       this.options.publicPath = this.options.publicPath.replace(/\/+/g, '/'); // deduplicate slashes
+    } else {
+      this.options.publicPath = null;
     }
 
     let { dirname, publicPath, depth } = this.options;
@@ -629,8 +632,8 @@ export default class ServerPluginFilesystem extends ServerPlugin {
   /** @private */
   #parseTree() {
     const { dirname, publicPath, depth } = this.options;
-    // cf. https://www.npmjs.com/package/directory-tree
 
+    // cf. https://www.npmjs.com/package/directory-tree
     let dirTreeOptions;
     // directory-tree: Usage of size attribute with depth option is prohibited.
     if (depth === undefined) {
