@@ -14,7 +14,6 @@
 - [API](#api)
 - [ClientPluginFilesystem](#clientpluginfilesystem)
 - [ServerPluginFilesystem](#serverpluginfilesystem)
-- [formatTreeAsUrlMap](#formattreeasurlmap)
 - [Credits](#credits)
 - [License](#license)
 
@@ -105,8 +104,6 @@ See the `config/env-**.js` files to configure your application (@todo - tutorial
     *   [mkdir][20]
     *   [rename][21]
     *   [rm][22]
-*   [formatTreeAsUrlMap][23]
-    *   [Parameters][24]
 
 ## ClientPluginFilesystem
 
@@ -121,7 +118,7 @@ instantiated when registered in the `pluginManager`
 
 Return the current filesystem tree.
 
-Returns **[Object][25]**&#x20;
+Returns **[Object][23]**&#x20;
 
 ### onUpdate
 
@@ -131,11 +128,11 @@ and the list of `events` describing the modifications made on the tree.
 
 #### Parameters
 
-*   `callback` **[Function][26]** Callback function to execute
-*   `executeListener` **[boolean][27]** If true, execute the given
+*   `callback` **[Function][24]** Callback function to execute
+*   `executeListener` **[boolean][25]** If true, execute the given
     callback immediately. (optional, default `false`)
 
-Returns **[Function][26]** Function that unregister the listener when executed.
+Returns **[Function][24]** Function that unregister the listener when executed.
 
 ### getTreeAsUrlMap
 
@@ -143,11 +140,11 @@ Return the tree as flat map of `<filename, url>`
 
 #### Parameters
 
-*   `filterExt` **[String][28]** File extension to retrieve in the list
-*   `keepExtension` **[Boolean][27]** Keep or remove the file extension
+*   `filterExt` **[String][26]** File extension to retrieve in the list
+*   `keepExtension` **[Boolean][25]** Keep or remove the file extension
     from the keys (optional, default `false`)
 
-Returns **[Object][25]** Map of `<filename, url>`
+Returns **[Object][23]** Map of `<filename, url>`
 
 ### findInTree
 
@@ -155,10 +152,10 @@ Return a node from the tree matching the given path.
 
 #### Parameters
 
-*   `pathOrUrl` **[String][28]** Path of the node to be retrieved, relative to
+*   `pathOrUrl` **[String][26]** Path of the node to be retrieved, relative to
     `options.dirname` or URL of the node.
 
-Returns **[Object][25]**&#x20;
+Returns **[Object][23]**&#x20;
 
 ### readFile
 
@@ -166,9 +163,9 @@ Read a file
 
 #### Parameters
 
-*   `pathname` **[String][28]** Pathname, relative to `options.dirname`.
+*   `pathname` **[String][26]** Pathname, relative to `options.dirname`.
 
-Returns **[Promise][29]<[Blob][30]>**&#x20;
+Returns **[Promise][27]<[Blob][28]>**&#x20;
 
 ### writeFile
 
@@ -176,10 +173,10 @@ Write a file
 
 #### Parameters
 
-*   `pathname` **[String][28]** Pathname, relative to `options.dirname`.
-*   `data` **([String][28] | File | [Blob][30])** Content of the file. (optional, default `''`)
+*   `pathname` **[String][26]** Pathname, relative to `options.dirname`.
+*   `data` **([String][26] | File | [Blob][28])** Content of the file. (optional, default `''`)
 
-Returns **[Promise][29]**&#x20;
+Returns **[Promise][27]**&#x20;
 
 ### mkdir
 
@@ -187,9 +184,9 @@ Create a directory
 
 #### Parameters
 
-*   `pathname` **[String][28]** Path of the directory, relative to `options.dirname`.
+*   `pathname` **[String][26]** Path of the directory, relative to `options.dirname`.
 
-Returns **[Promise][29]**&#x20;
+Returns **[Promise][27]**&#x20;
 
 ### rename
 
@@ -197,10 +194,10 @@ Rename a file or directory
 
 #### Parameters
 
-*   `oldPath` **[String][28]** Current pathname, relative to `options.dirname`.
-*   `newPath` **[String][28]** New pathname, relative to `options.dirname`.
+*   `oldPath` **[String][26]** Current pathname, relative to `options.dirname`.
+*   `newPath` **[String][26]** New pathname, relative to `options.dirname`.
 
-Returns **[Promise][29]**&#x20;
+Returns **[Promise][27]**&#x20;
 
 ### rm
 
@@ -208,9 +205,9 @@ Delete a file or directory
 
 #### Parameters
 
-*   `pathname` **[String][28]** Pathname, relative to `options.dirname`.
+*   `pathname` **[String][26]** Pathname, relative to `options.dirname`.
 
-Returns **[Promise][29]**&#x20;
+Returns **[Promise][27]**&#x20;
 
 ## ServerPluginFilesystem
 
@@ -248,11 +245,11 @@ keeping the same plugin and related logic at hand.
 
 #### Parameters
 
-*   `options` **[Object][25]**&#x20;
+*   `options` **[Object][23]**&#x20;
 
-    *   `options.dirname` **[String][28]** directory to watch, plugin is idle
+    *   `options.dirname` **[String][26]** directory to watch, plugin is idle
         if null (optional, default `null`)
-    *   `options.publicPath` **[String][28]** optional public path for the
+    *   `options.publicPath` **[String][26]** optional public path for the
         assets. If set, a route will be added to the router to serve the assets and
         an `url` entry will be added to each node of the tree. (optional, default `null`)
 
@@ -260,7 +257,7 @@ keeping the same plugin and related logic at hand.
 
 Return the current filesystem tree.
 
-Returns **[Object][25]**&#x20;
+Returns **[Object][23]**&#x20;
 
 ### getTreeAsUrlMap
 
@@ -268,12 +265,12 @@ Return the tree as flat map of `<filename, url>`
 
 #### Parameters
 
-*   `filterExt` **[String][28]** File extension to retrieve in the list.
+*   `filterExt` **[String][26]** File extension to retrieve in the list.
     If several extensions, should be seprarated with a `|`, e.g. `'wav|map3'` (optional, default `null`)
-*   `keepExtension` **[Boolean][27]** Keep or remove the file extension
+*   `keepExtension` **[Boolean][25]** Keep or remove the file extension
     from the keys (optional, default `false`)
 
-Returns **[Object][25]** Map of `<filename, url>`
+Returns **[Object][23]** Map of `<filename, url>`
 
 ### onUpdate
 
@@ -283,11 +280,11 @@ and the list of `events` describing the modifications made on the tree.
 
 #### Parameters
 
-*   `callback` **[Function][26]** Callback function to execute
-*   `executeListener` **[boolean][27]** If true, execute the given
+*   `callback` **[Function][24]** Callback function to execute
+*   `executeListener` **[boolean][25]** If true, execute the given
     callback immediately. (optional, default `false`)
 
-Returns **[Function][26]** Function that unregister the listener when executed.
+Returns **[Function][24]** Function that unregister the listener when executed.
 
 ### findInTree
 
@@ -295,9 +292,9 @@ Return a node from the tree matching the given path.
 
 #### Parameters
 
-*   `pathname` **[String][28]** Pathname, relative to `options.dirname`.
+*   `pathname` **[String][26]** Pathname, relative to `options.dirname`.
 
-Returns **[Object][25]**&#x20;
+Returns **[Object][23]**&#x20;
 
 ### readFile
 
@@ -305,9 +302,9 @@ Read a file.
 
 #### Parameters
 
-*   `pathname` **[String][28]** Pathname, relative to `options.dirname`.
+*   `pathname` **[String][26]** Pathname, relative to `options.dirname`.
 
-Returns **[Promise][29]<[Blob][30]>**&#x20;
+Returns **[Promise][27]<[Blob][28]>**&#x20;
 
 ### writeFile
 
@@ -315,10 +312,10 @@ Write a file
 
 #### Parameters
 
-*   `pathname` **[String][28]** Pathname, relative to `options.dirname`.
-*   `data` **([String][28] | [Blob][30])** Content of the file.
+*   `pathname` **[String][26]** Pathname, relative to `options.dirname`.
+*   `data` **([String][26] | [Blob][28])** Content of the file.
 
-Returns **[Promise][29]**&#x20;
+Returns **[Promise][27]**&#x20;
 
 ### mkdir
 
@@ -326,9 +323,9 @@ Create a directory
 
 #### Parameters
 
-*   `pathname` **[String][28]** Path of the directory, relative to `options.dirname`.
+*   `pathname` **[String][26]** Path of the directory, relative to `options.dirname`.
 
-Returns **[Promise][29]**&#x20;
+Returns **[Promise][27]**&#x20;
 
 ### rename
 
@@ -336,10 +333,10 @@ Rename a file or directory
 
 #### Parameters
 
-*   `oldPath` **[String][28]** Current pathname, relative to `options.dirname`.
-*   `newPath` **[String][28]** New pathname, relative to `options.dirname`.
+*   `oldPath` **[String][26]** Current pathname, relative to `options.dirname`.
+*   `newPath` **[String][26]** New pathname, relative to `options.dirname`.
 
-Returns **[Promise][29]**&#x20;
+Returns **[Promise][27]**&#x20;
 
 ### rm
 
@@ -347,19 +344,9 @@ Delete a file or directory
 
 #### Parameters
 
-*   `pathname` **[String][28]** Pathname, relative to `options.dirname`.
+*   `pathname` **[String][26]** Pathname, relative to `options.dirname`.
 
-Returns **[Promise][29]**&#x20;
-
-## formatTreeAsUrlMap
-
-### Parameters
-
-*   `tree` **any**&#x20;
-*   `filterExt` **[String][28]** File extension to retrieve in the list,
-    mutliple
-*   `keepExtension` **[Boolean][27]** Keep or remove the file extension
-    from the keys (optional, default `false`)
+Returns **[Promise][27]**&#x20;
 
 [1]: #clientpluginfilesystem
 
@@ -405,21 +392,17 @@ Returns **[Promise][29]**&#x20;
 
 [22]: #rm-1
 
-[23]: #formattreeasurlmap
+[23]: https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Object
 
-[24]: #parameters-17
+[24]: https://developer.mozilla.org/docs/Web/JavaScript/Reference/Statements/function
 
-[25]: https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Object
+[25]: https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Boolean
 
-[26]: https://developer.mozilla.org/docs/Web/JavaScript/Reference/Statements/function
+[26]: https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/String
 
-[27]: https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Boolean
+[27]: https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise
 
-[28]: https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/String
-
-[29]: https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise
-
-[30]: https://developer.mozilla.org/docs/Web/API/Blob
+[28]: https://developer.mozilla.org/docs/Web/API/Blob
 
 <!-- apistop -->
 
