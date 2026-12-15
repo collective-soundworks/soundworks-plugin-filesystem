@@ -1,3 +1,6 @@
+import { ServerPlugin } from '@soundworks/core/server.js';
+declare const kEventQueue: unique symbol;
+export declare const kRouter: unique symbol;
 /**
  * Check pathname is in dirname
  * Note that we consider dirname is not in itself
@@ -9,8 +12,7 @@
  * @returns {boolean}
  * @private
  */
-export function checkInDir(pathname: any, dirname: any): boolean;
-export const kRouter: unique symbol;
+export declare function checkInDir(pathname: any, dirname: any): boolean;
 /**
  * Server-side representation of the soundworks' filesystem plugin.
  *
@@ -33,14 +35,15 @@ export const kRouter: unique symbol;
  *   publicPath: 'assets'
  * });
  */
-export default class ServerPluginFilesystem {
+export default class ServerPluginFilesystem extends ServerPlugin {
+    #private;
+    options: {
+        dirname: null;
+        publicPath: null;
+        depth: undefined;
+    };
     /** @hideconstructor */
     constructor(server: any, id: any, options?: {});
-    options: {
-        dirname: any;
-        publicPath: any;
-        depth: any;
-    };
     /** @private */
     private start;
     /** @private */
@@ -68,7 +71,7 @@ export default class ServerPluginFilesystem {
      * Return the current filesystem tree.
      * @return {Object}
      */
-    getTree(): any;
+    getTree(): Object;
     /**
      * Return the tree as flat map of `<filename, url>`
      *
@@ -78,7 +81,7 @@ export default class ServerPluginFilesystem {
      *  from the keys
      * @return {Object} Map of `<filename, url>`
      */
-    getTreeAsUrlMap(filterExt?: string, keepExtension?: boolean): any;
+    getTreeAsUrlMap(filterExt?: string, keepExtension?: boolean): Object;
     /**
      * Register a callback to execute when a file is created, modified or deleted
      * on the underlying directory. The callback will receive the updated `tree`
@@ -95,7 +98,7 @@ export default class ServerPluginFilesystem {
      * @param {String} pathname - Pathname, relative to `options.dirname`.
      * @return {Object}
      */
-    findInTree(pathname: string): any;
+    findInTree(pathname: string): Object;
     /**
      * Read a file.
      *
@@ -133,5 +136,16 @@ export default class ServerPluginFilesystem {
      * @return {Promise}
      */
     rm(pathname: string): Promise<any>;
-    #private;
+    /**
+     * Return a node from the tree matching the given path.
+     * @param {String} path - absolute path of the node to be retrieved
+     * @return {Object}
+     * @private
+     */
+    private #getNode;
+    /** @private */
+    private #parseTree;
+    /** @private */
+    private [kEventQueue];
 }
+export {};

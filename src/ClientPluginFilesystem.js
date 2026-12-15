@@ -3,10 +3,6 @@ import { isString, isBrowser, counter } from '@ircam/sc-utils';
 
 import { formatTreeAsUrlMap } from './utils.js';
 
-// @notes 03/2023:
-// - Blob is global in node.js and File is instance of Blob, no need to polyfill
-// - Use userland fetch because node globals.fetch is still experimental (and buggy)
-
 /**
  * Client-side representation of the soundworks' filesystem plugin.
  *

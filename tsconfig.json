@@ -13,10 +13,13 @@
     // Types should go into this directory.
     // Removing this would place the .d.ts files
     // next to the .js files
+    "rootDir": "src",
     "outDir": "types",
     // go to js file when using IDE functions like
     // "Go to Definition" in VSCode
-    "declarationMap": false
+    "declarationMap": false,
+    // do not check dependencies
+    "skipLibCheck": true
   },
 
   // https://github.com/TypeStrong/typedoc/issues/643

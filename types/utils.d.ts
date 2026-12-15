@@ -7,4 +7,4 @@
  *  from the keys
  * @returns
  */
-export function formatTreeAsUrlMap(tree: any, filterExt: string, keepExtension?: boolean): {};
+export declare function formatTreeAsUrlMap(tree: any, filterExt: string, keepExtension?: boolean): {};

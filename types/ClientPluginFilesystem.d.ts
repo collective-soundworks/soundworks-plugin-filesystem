@@ -1,20 +1,22 @@
+import { ClientPlugin } from '@soundworks/core/client.js';
 /**
  * Client-side representation of the soundworks' filesystem plugin.
  *
  * The constructor should never be called manually. The plugin will be
  * instantiated when registered in the `pluginManager`
  */
-export default class ClientPluginFilesystem {
+export default class ClientPluginFilesystem extends ClientPlugin {
+    #private;
+    options: any;
     /** @hideconstructor */
     constructor(client: any, id: any, options: any);
-    options: any;
     /** @private */
     private start;
     /**
      * Return the current filesystem tree.
      * @return {Object}
      */
-    getTree(): any;
+    getTree(): Object;
     /**
      * Register a callback to execute when a file is created, modified or deleted
      * on the underlying directory. The callback will receive the updated `tree`
@@ -34,14 +36,14 @@ export default class ClientPluginFilesystem {
      *  from the keys
      * @return {Object} Map of `<filename, url>`
      */
-    getTreeAsUrlMap(filterExt: string, keepExtension?: boolean): any;
+    getTreeAsUrlMap(filterExt: string, keepExtension?: boolean): Object;
     /**
      * Return a node from the tree matching the given path.
      * @param {String} pathOrUrl - Path of the node to be retrieved, relative to
      *  `options.dirname` or URL of the node.
      * @return {Object}
      */
-    findInTree(pathOrUrl: string): any;
+    findInTree(pathOrUrl: string): Object;
     /**
      * Read a file
      *
@@ -79,5 +81,4 @@ export default class ClientPluginFilesystem {
      * @return {Promise}
      */
     rm(pathname: string): Promise<any>;
-    #private;
 }
