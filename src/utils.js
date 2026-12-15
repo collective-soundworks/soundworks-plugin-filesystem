@@ -1,5 +1,5 @@
 /**
- *
+ * @private
  * @param {*} tree
  * @param {String} filterExt - File extension to retrieve in the list,
  *  mutliple
