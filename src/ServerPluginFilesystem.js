@@ -19,7 +19,6 @@ import normalize from 'normalize-path';
 import { formatTreeAsUrlMap } from './utils.js';
 
 const cwd = process.cwd();
-// eslint-disable-next-line no-useless-escape
 const EXCLUDE_DOT_FILES = /(^|[\/\\])\../;
 
 const kEventQueue = Symbol('ws:server-plugin-filesystem:event-queue-method');
@@ -329,33 +328,34 @@ export default class ServerPluginFilesystem extends ServerPlugin {
     }
 
     // create new watcher
-    return new Promise((resolve, reject) => {
-      const options = {
-        ignored: EXCLUDE_DOT_FILES, // ignore dotfiles
-        persistent: true,
-        ignoreInitial: true,
-        depth: depth,
-      };
+    const { promise, resolve, reject } = Promise.withResolvers();
+    const watcherOptions = {
+      ignored: EXCLUDE_DOT_FILES, // ignore dotfiles
+      persistent: true,
+      ignoreInitial: true,
+      depth: depth,
+    };
 
-      const watcher = chokidar.watch(dirname, options);
+    const watcher = chokidar.watch(dirname, watcherOptions);
 
-      watcher.on('all', this[kEventQueue]);
+    watcher.on('all', this[kEventQueue]);
 
-      watcher.on('error', (err) => {
-        console.error(`ServerPluginFileSystem chokidar error watching ${dirname}`);
-        console.error(err);
-        reject(err);
-      });
-
-      watcher.on('ready', async () => {
-        const tree = this.#parseTree();
-        await this.#treeState.set({ tree });
-
-        resolve();
-      });
-
-      this.#watcher = watcher;
+    watcher.on('error', (err) => {
+      console.error(`ServerPluginFileSystem chokidar error watching ${dirname}`);
+      console.error(err);
+      reject(err);
     });
+
+    watcher.on('ready', async () => {
+      const tree = this.#parseTree();
+      await this.#treeState.set({ tree });
+
+      resolve();
+    });
+
+    this.#watcher = watcher;
+
+    return promise;
   }
 
   /**
@@ -459,13 +459,12 @@ export default class ServerPluginFilesystem extends ServerPlugin {
     }
 
     // make sure file is seen in filesystem before resolving method call
-    const promise = new Promise((resolve) => {
-      const unsubscribe = this.onUpdate(() => {
-        if (this.#getNode(pathname) !== null) {
-          unsubscribe();
-          resolve();
-        }
-      });
+    const { promise, resolve } = Promise.withResolvers();
+    const unsubscribe = this.onUpdate(() => {
+      if (this.#getNode(pathname) !== null) {
+        unsubscribe();
+        resolve();
+      }
     });
 
     // create parent directory if not exists
@@ -504,13 +503,12 @@ export default class ServerPluginFilesystem extends ServerPlugin {
     }
 
     // make sure directory is seen in filesystem before resolving method call
-    const promise = new Promise((resolve) => {
-      const unsubscribe = this.onUpdate(() => {
-        if (this.#getNode(pathname) !== null) {
-          unsubscribe();
-          resolve();
-        }
-      });
+    const { promise, resolve } = Promise.withResolvers();
+    const unsubscribe = this.onUpdate(() => {
+      if (this.#getNode(pathname) !== null) {
+        unsubscribe();
+        resolve();
+      }
     });
 
     await mkdir(pathname, { recursive: true });
@@ -545,13 +543,12 @@ export default class ServerPluginFilesystem extends ServerPlugin {
     }
 
     // make sure directory/file is seen in filesystem before resolving method call
-    const promise = new Promise((resolve) => {
-      const unsubscribe = this.onUpdate(() => {
-        if (this.#getNode(newPath) !== null) {
-          unsubscribe();
-          resolve();
-        }
-      });
+    const { promise, resolve } = Promise.withResolvers();
+    const unsubscribe = this.onUpdate(() => {
+      if (this.#getNode(newPath) !== null) {
+        unsubscribe();
+        resolve();
+      }
     });
 
     await rename(oldPath, newPath);
@@ -579,13 +576,12 @@ export default class ServerPluginFilesystem extends ServerPlugin {
     }
 
     // make sure directory is removed in filesystem before resolving method call
-    const promise = new Promise((resolve) => {
-      const unsubscribe = this.onUpdate(() => {
-        if (this.#getNode(pathname) === null) {
-          unsubscribe();
-          resolve();
-        }
-      });
+    const { promise, resolve } = Promise.withResolvers();
+    const unsubscribe = this.onUpdate(() => {
+      if (this.#getNode(pathname) === null) {
+        unsubscribe();
+        resolve();
+      }
     });
 
     await rm(pathname, { force: true, recursive: true });

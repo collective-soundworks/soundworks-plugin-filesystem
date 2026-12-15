@@ -14,7 +14,6 @@ export function formatTreeAsUrlMap(tree, filterExt, keepExtension) {
     throw new Error(`Cannot execute 'getTreeAsUrlMap' on ClientPluginFilesystem: Current filesystem configuration does not expose urls. You must define server "options.publicPath" to expose public urls`);
   }
 
-  // eslint-disable-next-line no-useless-escape
   let regexp = new RegExp(`\.?${filterExt}$`);
 
   (function populateMap(node) {

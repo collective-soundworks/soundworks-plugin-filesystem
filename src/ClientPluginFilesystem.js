@@ -159,48 +159,48 @@ export default class ClientPluginFilesystem extends ClientPlugin {
    * @return {Promise}
    */
   async writeFile(pathname, data = '') {
-    // eslint-disable-next-line no-async-promise-executor
-    return new Promise(async (resolve, reject) => {
-      const reqId = this.#commandIdGenerator();
-      this.#commandPromises.set(reqId, { resolve, reject });
+    const { promise, resolve, reject } = Promise.withResolvers();
+    const reqId = this.#commandIdGenerator();
+    this.#commandPromises.set(reqId, { resolve, reject });
 
-      if (isString(data)) {
-        this.client.socket.send(`sw:plugin:${this.id}:req`, reqId, {
-          action: 'writeFile',
-          payload: { pathname, data },
-        });
-      } else if (data instanceof Blob) {
-        const form = new FormData();
-        form.append('clientId', this.client.id);
-        form.append('token', this.client.token);
-        form.append('reqId', reqId);
-        form.append(pathname, data);
+    if (isString(data)) {
+      this.client.socket.send(`sw:plugin:${this.id}:req`, reqId, {
+        action: 'writeFile',
+        payload: { pathname, data },
+      });
+    } else if (data instanceof Blob) {
+      const form = new FormData();
+      form.append('clientId', this.client.id);
+      form.append('token', this.client.token);
+      form.append('reqId', reqId);
+      form.append(pathname, data);
 
-        // for node we need to build the url
-        let url = `/sw/plugin/${this.id}/upload`;
+      // for node we need to build the url
+      let url = `/sw/plugin/${this.id}/upload`;
 
-        if (!isBrowser()) {
-          const { useHttps, serverAddress, port } = this.client.config.env;
-          url = `${useHttps ? 'https' : 'http'}://${serverAddress || '127.0.0.1'}:${port}${url}`;
-        }
-
-        try {
-          const res =  await fetch(url, { method: 'POST', body: form });
-
-          if (res.status === 403) {
-            const { reject } = this.#commandPromises.get(reqId);
-            this.#commandPromises.delete(reqId);
-            // keep this, must match server-side error
-            reject(new Error(`Invalid execution on ClientPluginFileSystem: Operation is not permitted`));
-          }
-        } catch (err) {
-          reject(err);
-        }
-      } else {
-        this.#commandPromises.delete(reqId);
-        reject(new TypeError(`Cannot execute 'writeFile' on ClientPluginFilesystem: argument 1 must be a String, a File or a Blob instance`));
+      if (!isBrowser()) {
+        const { useHttps, serverAddress, port } = this.client.config.env;
+        url = `${useHttps ? 'https' : 'http'}://${serverAddress || '127.0.0.1'}:${port}${url}`;
       }
-    });
+
+      try {
+        const res =  await fetch(url, { method: 'POST', body: form });
+
+        if (res.status === 403) {
+          const { reject } = this.#commandPromises.get(reqId);
+          this.#commandPromises.delete(reqId);
+          // keep this, must match server-side error
+          reject(new Error(`Invalid execution on ClientPluginFileSystem: Operation is not permitted`));
+        }
+      } catch (err) {
+        reject(err);
+      }
+    } else {
+      this.#commandPromises.delete(reqId);
+      reject(new TypeError(`Cannot execute 'writeFile' on ClientPluginFilesystem: argument 1 must be a String, a File or a Blob instance`));
+    }
+
+    return promise;
   }
 
   /**
@@ -210,15 +210,16 @@ export default class ClientPluginFilesystem extends ClientPlugin {
    * @return {Promise}
    */
   mkdir(pathname) {
-    return new Promise((resolve, reject) => {
-      const reqId = this.#commandIdGenerator();
-      this.#commandPromises.set(reqId, { resolve, reject });
+    const { promise, resolve, reject } = Promise.withResolvers();
+    const reqId = this.#commandIdGenerator();
+    this.#commandPromises.set(reqId, { resolve, reject });
 
-      this.client.socket.send(`sw:plugin:${this.id}:req`, reqId, {
-        action: 'mkdir',
-        payload: { pathname },
-      });
+    this.client.socket.send(`sw:plugin:${this.id}:req`, reqId, {
+      action: 'mkdir',
+      payload: { pathname },
     });
+
+    return promise;
   }
 
   /**
@@ -229,15 +230,16 @@ export default class ClientPluginFilesystem extends ClientPlugin {
    * @return {Promise}
    */
   rename(oldPath, newPath) {
-    return new Promise((resolve, reject) => {
-      const reqId = this.#commandIdGenerator();
-      this.#commandPromises.set(reqId, { resolve, reject });
+    const { promise, resolve, reject } = Promise.withResolvers();
+    const reqId = this.#commandIdGenerator();
+    this.#commandPromises.set(reqId, { resolve, reject });
 
-      this.client.socket.send(`sw:plugin:${this.id}:req`, reqId, {
-        action: 'rename',
-        payload: { oldPath, newPath },
-      });
+    this.client.socket.send(`sw:plugin:${this.id}:req`, reqId, {
+      action: 'rename',
+      payload: { oldPath, newPath },
     });
+
+    return promise;
   }
 
   /**
@@ -247,14 +249,15 @@ export default class ClientPluginFilesystem extends ClientPlugin {
    * @return {Promise}
    */
   rm(pathname) {
-    return new Promise((resolve, reject) => {
-      const reqId = this.#commandIdGenerator();
-      this.#commandPromises.set(reqId, { resolve, reject });
+    const { promise, resolve, reject } = Promise.withResolvers();
+    const reqId = this.#commandIdGenerator();
+    this.#commandPromises.set(reqId, { resolve, reject });
 
-      this.client.socket.send(`sw:plugin:${this.id}:req`, reqId, {
-        action: 'rm',
-        payload: { pathname },
-      });
+    this.client.socket.send(`sw:plugin:${this.id}:req`, reqId, {
+      action: 'rm',
+      payload: { pathname },
     });
+
+    return promise;
   }
 }
