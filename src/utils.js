@@ -1,8 +1,8 @@
 /**
  * @private
  * @param {*} tree
- * @param {String} filterExt - File extension to retrieve in the list,
- *  mutliple
+ * @param {String} [filterExt=null] - Omit to include all files, or filter by
+ *  extension, e.g. `'wav'` or `'wav|mp3'`.
  * @param {Boolean} [keepExtension=false] - Keep or remove the file extension
  *  from the keys
  * @returns
@@ -14,15 +14,14 @@ export function formatTreeAsUrlMap(tree, filterExt, keepExtension) {
     throw new Error(`Cannot execute 'getTreeAsUrlMap' on ClientPluginFilesystem: Current filesystem configuration does not expose urls. You must define server "options.publicPath" to expose public urls`);
   }
 
-  let regexp = new RegExp(`\.?${filterExt}$`);
+  const regexp = filterExt == null ? null : new RegExp(`\.?${filterExt}$`);
 
   (function populateMap(node) {
-    if (('extension' in node) && regexp.test(node.extension)) {
+    if (('extension' in node) && (!regexp || regexp.test(node.extension))) {
       let { name, url } = node;
 
-      if (keepExtension === false) {
-        const replace = new RegExp(`${node.extension}$`);
-        name = name.replace(replace, '');
+      if (keepExtension === false && node.extension) {
+        name = name.slice(0, -node.extension.length);
       }
 
       map[name] = url;

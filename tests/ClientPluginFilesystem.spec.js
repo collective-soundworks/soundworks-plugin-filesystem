@@ -201,6 +201,8 @@ describe(`# ClientPluginFilesystem`, () => {
 
       const filesystem = await client.pluginManager.get('filesystem');
 
+      assert.equal(filesystem.getTreeAsUrlMap().sound, '/public/sound.wav');
+
       { // with leading dot
         const fileMap = filesystem.getTreeAsUrlMap('.wav');
         assert.equal(fileMap['sound'], '/public/sound.wav');

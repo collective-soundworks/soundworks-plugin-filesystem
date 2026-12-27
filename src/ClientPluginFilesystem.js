@@ -68,12 +68,13 @@ export default class ClientPluginFilesystem extends ClientPlugin {
   /**
    * Return the tree as flat map of `<filename, url>`
    *
-   * @param {String} filterExt - File extension to retrieve in the list
+   * @param {String} [filterExt=null] - Omit to include all files, or filter by
+   *  extension, e.g. `'wav'` or `'wav|mp3'`.
    * @param {Boolean} [keepExtension=false] - Keep or remove the file extension
    *  from the keys
    * @return {Object} Map of `<filename, url>`
    */
-  getTreeAsUrlMap(filterExt, keepExtension = false) {
+  getTreeAsUrlMap(filterExt = null, keepExtension = false) {
     const tree = this.#treeState.getUnsafe('tree');
     return formatTreeAsUrlMap(tree, filterExt, keepExtension);
   }
