@@ -3,6 +3,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import { delay } from '@ircam/sc-utils';
+import { assert } from 'chai';
+import express from 'express';
+import fileUpload from 'express-fileupload';
 
 import { Server } from '@soundworks/core/server.js';
 import { Client } from '@soundworks/core/client.js';
@@ -52,5 +55,77 @@ describe(`[client] PluginFilesystem`, () => {
 
     await server.stop();
     await client.stop();
+  });
+});
+
+// cf. https://github.com/collective-soundworks/soundworks-plugin-filesystem/issues/12
+describe(`[client] PluginFilesystem - upload`, () => {
+  let server = null;
+  let client = null;
+
+  async function start() {
+    await server.start();
+    await client.start();
+    // on macOS, a file written right after start is sometimes missed by the watcher
+    await delay(100);
+  }
+
+  // the form is already parsed on the router, e.g. by the application, or by an older
+  // copy of the plugin (< 5.1.4) installed in the dependencies of another plugin
+  async function startWithParser(options) {
+    server.router = express();
+    server.router.use(fileUpload(options));
+
+    server.pluginManager.register('filesystem', ServerFilesystemPlugin, { dirname: 'tests/assets' });
+    client.pluginManager.register('filesystem', ClientFilesystemPlugin);
+
+    await start();
+
+    return client.pluginManager.get('filesystem');
+  }
+
+  beforeEach(() => {
+    fs.rmSync(path.join('tests', 'assets'), { recursive: true, force: true });
+
+    server = new Server(config);
+    client = new Client({ role: 'test', ...config });
+  });
+
+  afterEach(async () => {
+    await client.stop();
+    await server.stop();
+
+    fs.rmSync(path.join('tests', 'assets'), { recursive: true });
+  });
+
+  [
+    {},
+    { useTempFiles: true, tempFileDir: path.join('tests', 'assets', '.tmp') },
+  ].forEach(options => {
+    it(`should work if form is already parsed on the router - fileUpload(${JSON.stringify(options)})`, { timeout: 5000 }, async () => {
+      const filesystem = await startWithParser(options);
+      await filesystem.writeFile('my-file.txt', new Blob(['coucou']));
+
+      const txt = fs.readFileSync('tests/assets/my-file.txt');
+      assert.equal(txt, 'coucou');
+
+      if (options.useTempFiles) {
+        assert.isEmpty(fs.readdirSync(options.tempFileDir));
+      }
+    });
+  });
+
+  it(`should not write a file truncated by the limits defined on the router`, { timeout: 5000 }, async () => {
+    const filesystem = await startWithParser({ limits: { fileSize: 3 } });
+    let message = null;
+
+    try {
+      await filesystem.writeFile('my-file.txt', new Blob(['coucou']));
+    } catch (err) {
+      message = err.message;
+    }
+
+    assert.include(message, 'exceeds the size limit');
+    assert.isFalse(fs.existsSync('tests/assets/my-file.txt'));
   });
 });
