@@ -9,6 +9,7 @@ import fileUpload from 'express-fileupload';
 
 import { Server } from '@soundworks/core/server.js';
 import { Client } from '@soundworks/core/client.js';
+import { configureHttpRouter } from '@soundworks/helpers/server.js';
 import ServerFilesystemPlugin from '../src/ServerPluginFilesystem.js';
 import ClientFilesystemPlugin from '../src/ClientPluginFilesystem.js';
 
@@ -127,5 +128,35 @@ describe(`[client] PluginFilesystem - upload`, () => {
 
     assert.include(message, 'exceeds the size limit');
     assert.isFalse(fs.existsSync('tests/assets/my-file.txt'));
+  });
+
+  [true, false].forEach(hasRouter => {
+    it(`should work with several instances of the plugin - server.router: ${hasRouter}`, { timeout: 5000 }, async () => {
+      if (hasRouter) {
+        configureHttpRouter(server);
+      }
+
+      ['a', 'b'].forEach(id => {
+        server.pluginManager.register(id, ServerFilesystemPlugin, {
+          dirname: `tests/assets/${id}`,
+          publicPath: id,
+        });
+        client.pluginManager.register(id, ClientFilesystemPlugin);
+      });
+
+      await start();
+
+      for (const id of ['a', 'b']) {
+        const filesystem = await client.pluginManager.get(id);
+        await filesystem.writeFile('my-file.txt', new Blob([`coucou ${id}`]));
+
+        const txt = fs.readFileSync(`tests/assets/${id}/my-file.txt`);
+        assert.equal(txt, `coucou ${id}`);
+
+        // the file is served by the static route of the instance
+        const blob = await filesystem.readFile('my-file.txt');
+        assert.equal(await blob.text(), `coucou ${id}`);
+      }
+    });
   });
 });

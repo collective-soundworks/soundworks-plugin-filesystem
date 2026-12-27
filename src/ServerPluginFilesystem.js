@@ -112,13 +112,13 @@ export default class ServerPluginFilesystem extends ServerPlugin {
   async start() {
     await super.start();
 
-    // reuse core router if any, or create a brand new one
-    if (this.server.router) {
-      this[kRouter] = this.server.router;
-    } else {
-      this[kRouter] = express();
-      this.server.httpServer.on('request', this[kRouter]);
+    // reuse core router if any, or create a brand new one and share it with the other
+    // instances of the plugin, otherwise all of them would respond to every request
+    if (!this.server.router) {
+      this.server.router = express();
     }
+
+    this[kRouter] = this.server.router;
 
     this.#treeState = await this.server.stateManager.create(`sw:plugin:${this.id}`);
 
