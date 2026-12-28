@@ -839,7 +839,6 @@ describe(`# ServerPluginFilesystem`, () => {
       await new Promise(resolve => setTimeout(resolve, 500));
 
       await server.stop();
-      console.log('stopped');
 
       if (counter !== 5) {
         assert.fail(`onUpdate should be called exactly 5 times but counter is ${counter}`);

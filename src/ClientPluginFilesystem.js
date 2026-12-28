@@ -183,11 +183,15 @@ export default class ClientPluginFilesystem extends ClientPlugin {
       try {
         const res =  await fetch(url, { method: 'POST', body: form });
 
-        if (res.status === 403) {
+        if (res.status !== 200) {
           const { reject } = this.#commandPromises.get(reqId);
           this.#commandPromises.delete(reqId);
-          // keep this, must match server-side error
-          reject(new Error(`Invalid execution on ClientPluginFileSystem: Operation is not permitted`));
+
+          const message = res.status === 403
+            ? `Invalid execution on ClientPluginFileSystem: Operation is not permitted`
+            : `Cannot execute 'writeFile' on ClientPluginFilesystem: HTTP request rejected with status code: ${res.status}`;
+
+          reject(new Error(message));
         }
       } catch (err) {
         reject(err);
