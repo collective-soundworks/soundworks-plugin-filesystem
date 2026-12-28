@@ -112,17 +112,23 @@ export default class ServerPluginFilesystem extends ServerPlugin {
   async start() {
     await super.start();
 
-    // reuse core router if any, or create a brand new one
-    if (this.server.router) {
-      this[kRouter] = this.server.router;
-    } else {
-      this[kRouter] = express();
-      this.server.httpServer.on('request', this[kRouter]);
+    // reuse core router if any, or create a brand new one and share it with the other
+    // instances of the plugin, otherwise all of them would respond to every request
+    if (!this.server.router) {
+      this.server.router = express();
     }
+
+    this[kRouter] = this.server.router;
 
     this.#treeState = await this.server.stateManager.create(`sw:plugin:${this.id}`);
 
-    this[kRouter].post(`/sw/plugin/${this.id}/upload`, fileUpload(), async (req, res) => {
+    // The form can be parsed only once, skip our parser if this has already been done on
+    // the router, e.g. by the application or by an older copy of the plugin (< 5.1.4)
+    // installed in the dependencies of another plugin, cf. #12
+    const parseForm = fileUpload();
+    const parseFormOnce = (req, res, next) => req.files && req.body ? next() : parseForm(req, res, next);
+
+    this[kRouter].post(`/sw/plugin/${this.id}/upload`, parseFormOnce, async (req, res) => {
       const clientId = parseInt(req.body.clientId);
       const clientIp = req.ip;
       const token = req.body.token;
@@ -146,6 +152,16 @@ export default class ServerPluginFilesystem extends ServerPlugin {
       res.end();
 
       try {
+        // if parsed by the application, its `limits` and `useTempFiles` options apply
+        if (file.tempFilePath) {
+          file.data = await readFile(file.tempFilePath);
+          await rm(file.tempFilePath);
+        }
+
+        if (file.truncated) {
+          throw new Error(`Cannot execute 'writeFile' on ServerPluginFilesystem: File "${filename}" exceeds the size limit defined on the router`);
+        }
+
         await this.writeFile(filename, file.data);
         client.socket.send(`sw:plugin:${this.id}:ack`, reqId);
       } catch (err) {
