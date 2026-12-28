@@ -31,12 +31,13 @@ export default class ClientPluginFilesystem extends ClientPlugin {
     /**
      * Return the tree as flat map of `<filename, url>`
      *
-     * @param {String} filterExt - File extension to retrieve in the list
+     * @param {String} [filterExt=null] - Omit to include all files, or filter by
+     *  extension, e.g. `'wav'` or `'wav|mp3'`.
      * @param {Boolean} [keepExtension=false] - Keep or remove the file extension
      *  from the keys
      * @return {Object} Map of `<filename, url>`
      */
-    getTreeAsUrlMap(filterExt: string, keepExtension?: boolean): Object;
+    getTreeAsUrlMap(filterExt?: string, keepExtension?: boolean): Object;
     /**
      * Return a node from the tree matching the given path.
      * @param {String} pathOrUrl - Path of the node to be retrieved, relative to

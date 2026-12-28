@@ -140,7 +140,8 @@ Return the tree as flat map of `<filename, url>`
 
 #### Parameters
 
-*   `filterExt` **[String][26]** File extension to retrieve in the list
+*   `filterExt` **[String][26]** Omit to include all files, or filter by
+    extension, e.g. `'wav'` or `'wav|mp3'`. (optional, default `null`)
 *   `keepExtension` **[Boolean][25]** Keep or remove the file extension
     from the keys (optional, default `false`)
 
@@ -265,8 +266,8 @@ Return the tree as flat map of `<filename, url>`
 
 #### Parameters
 
-*   `filterExt` **[String][26]** File extension to retrieve in the list.
-    If several extensions, should be seprarated with a `|`, e.g. `'wav|map3'` (optional, default `null`)
+*   `filterExt` **[String][26]** Omit to include all files, or filter by
+    extension, e.g. `'wav'` or `'wav|mp3'`. (optional, default `null`)
 *   `keepExtension` **[Boolean][25]** Keep or remove the file extension
     from the keys (optional, default `false`)
 
