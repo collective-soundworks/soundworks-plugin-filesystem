@@ -1,4 +1,5 @@
 import { describe, it, beforeEach, afterEach } from 'node:test';
+import { rejects } from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { Blob } from 'node:buffer';
@@ -228,6 +229,22 @@ describe(`# ClientPluginFilesystem`, () => {
 
       assert.equal(text, '{"a":true}');
       await client.stop();
+    });
+
+    it('should explain a missing publicPath without fetching the file', async (t) => {
+      const serverFilesystem = await server.pluginManager.get('filesystem');
+      await serverFilesystem.switch({ dirname: 'tests/assets', publicPath: null });
+
+      const client = new Client({ role: 'test', ...config });
+      client.pluginManager.register('filesystem', ClientFilesystemPlugin);
+      await client.start();
+      t.after(() => client.stop());
+
+      const filesystem = await client.pluginManager.get('filesystem');
+      const fetch = t.mock.method(globalThis, 'fetch');
+
+      await rejects(filesystem.readFile('my-file.json'), /options\.publicPath/);
+      assert.equal(fetch.mock.callCount(), 0);
     });
 
     it('should throw if file not found', async () => {

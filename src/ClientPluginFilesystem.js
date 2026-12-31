@@ -135,6 +135,10 @@ export default class ClientPluginFilesystem extends ClientPlugin {
       throw new Error(`Cannot execute 'readFile' on ClientPluginFilesystem: pathname "${pathname}" is a directory`);
     }
 
+    if (!('url' in node)) {
+      throw new Error(`Cannot execute 'readFile' on ClientPluginFilesystem: Set "options.publicPath" on the server to expose file URLs`);
+    }
+
     let { url } = node;
 
     if (!isBrowser()) {
